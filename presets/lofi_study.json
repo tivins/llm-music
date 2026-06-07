@@ -1,0 +1,24 @@
+{
+    "prefix": "lofi_study",
+    "prompt": "Lo-fi hip hop instrumental, warm vinyl crackle, soft Rhodes piano, gentle brushed drums, cozy and focused study mood, no vocals",
+    "default_additional_prompt": "72 BPM",
+    "output_dir": "/data/media/stable_audio",
+    "album": "After Hours Vol. II",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Desk Lamp Glow", "duration": 110, "additional_prompt": "68 BPM"},
+        {"title": "Espresso Steam", "duration": 125, "additional_prompt": "78 BPM"},
+        {"title": "Highlighter Pages", "duration": 140, "additional_prompt": "74 BPM"},
+        {"title": "Rain on the Dorm Window", "duration": 165, "additional_prompt": "62 BPM"},
+        {"title": "Coffee Refill", "duration": 148, "additional_prompt": "75 BPM"},
+        {"title": "Campus at Two AM", "duration": 155, "additional_prompt": "70 BPM"},
+        {"title": "Sticky Note Sprint", "duration": 105, "additional_prompt": "84 BPM"},
+        {"title": "Warm Mug Loop", "duration": 130},
+        {"title": "Final Chapter", "duration": 145, "additional_prompt": "66 BPM"},
+        {"title": "Lights Out", "duration": 95, "additional_prompt": "58 BPM"}
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "prefix": "uplifting_ambient",
+    "prompt": "Uplifting ambient instrumental, bright shimmering synth pads, gentle pulse, airy textures, hopeful and expansive, no vocals",
+    "default_additional_prompt": "78 BPM",
+    "output_dir": "/data/media/stable_audio",
+    "album": "First Light Sessions",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Sunrise Over Notes", "duration": 175, "additional_prompt": "72 BPM"},
+        {"title": "Open Window Breeze", "duration": 120, "additional_prompt": "80 BPM"},
+        {"title": "Golden Desk", "duration": 135, "additional_prompt": "76 BPM"},
+        {"title": "Momentum Bloom", "duration": 100, "additional_prompt": "86 BPM"},
+        {"title": "Steady Ascent", "duration": 152, "additional_prompt": "79 BPM"},
+        {"title": "Quiet Confidence", "duration": 160, "additional_prompt": "74 BPM"},
+        {"title": "Clear Mind Drift", "duration": 185, "additional_prompt": "68 BPM"},
+        {"title": "Paper Lanterns", "duration": 115, "additional_prompt": "82 BPM"},
+        {"title": "Evening Accomplished", "duration": 140, "additional_prompt": "64 BPM"},
+        {"title": "Soft Horizon", "duration": 125, "additional_prompt": "75 BPM"}
+    ]
+}
