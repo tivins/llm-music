@@ -1,4 +1,6 @@
 *.wav
+*.mp3
+test_outputs/
 *.bin
 *.txt
 __pycache__/
