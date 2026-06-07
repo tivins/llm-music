@@ -1,24 +1,24 @@
 {
     "prefix": "neoclassical",
-    "prompt": "Neo-classical instrumental, delicate piano motif, ambient string pad, bittersweet and reflective, 68 BPM, no vocals",
+    "prompt": "Neo-classical instrumental, delicate piano motif, ambient string pad, bittersweet and reflective, no vocals",
+    "default_additional_prompt": "68 BPM",
     "output_dir": "/data/media/stable_audio",
-    "album": "Neo-classical I",
+    "album": "Neo-classical II",
     "author": "John Doe (Stable Audio 3)",
-    "duration": 150,
+    "default_duration": 150,
     "steps": 8,
     "negative_prompt": "vocals, singing, speech, lyrics",
     "mp3_bitrate": "320k",
-    "count": 10,
-    "titles": [
-        "track-01",
-        "track-02",
-        "track-03",
-        "track-04",
-        "track-05",
-        "track-06",
-        "track-07",
-        "track-08",
-        "track-09",
-        "track-10"
+    "tracks": [
+        {"title": "track-01", "duration": 110},
+        {"title": "track-02", "duration": 120, "additional_prompt": "80 BPM"},
+        {"title": "track-03", "duration": 130, "additional_prompt": "90 BPM"},
+        {"title": "track-04", "duration": 140, "additional_prompt": "60 BPM"},
+        {},
+        {"title": "track-06", "duration": 140},
+        {"title": "track-07", "duration": 130, "additional_prompt": "80 BPM"},
+        {"title": "track-08", "duration": 120, "additional_prompt": "90 BPM"},
+        {"title": "track-09", "duration": 110, "additional_prompt": "60 BPM"},
+        {"title": "track-10", "duration": 100, "additional_prompt": "70 BPM"}
     ]
 }

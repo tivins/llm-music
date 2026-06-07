@@ -16,24 +16,31 @@ from typing import Any
 from music_generator import (
     DEFAULT_MP3_BITRATE,
     DEFAULT_NEGATIVE_PROMPT,
+    MAX_DURATION,
     MusicGenerator,
     MusicGeneratorError,
 )
 
 DEFAULT_OUTPUT_DIR = Path("/data/media/stable_audio")
+DEFAULT_DURATION = 150
+TRACK_KEYS = frozenset({"title", "duration", "additional_prompt"})
+
+
+@dataclass(frozen=True)
+class TrackConfig:
+    title: str
+    duration: float
+    prompt: str
 
 
 @dataclass(frozen=True)
 class BatchConfig:
     prefix: str
-    prompt: str
     output_dir: Path
-    duration: float
     steps: int
     negative_prompt: str
     mp3_bitrate: str
-    count: int
-    titles: list[str]
+    tracks: list[TrackConfig]
     author: str | None
     album: str | None
 
@@ -88,33 +95,101 @@ def load_config_file(path: str | Path) -> BatchConfig:
     return parse_batch_config(data)
 
 
+def resolve_prompt(
+    base: str,
+    default_additional: str | None,
+    track_additional: str | None,
+) -> str:
+    parts = [base]
+    extra = track_additional if track_additional is not None else default_additional
+    if extra:
+        parts.append(extra)
+    return ", ".join(parts)
+
+
+def _validate_duration(duration: float, *, context: str) -> float:
+    if not isinstance(duration, (int, float)) or duration <= 0:
+        raise MusicGeneratorError(f"{context} doit être un nombre strictement positif.")
+    if duration > MAX_DURATION:
+        raise MusicGeneratorError(
+            f"{context} dépasse la durée maximale ({MAX_DURATION} s)."
+        )
+    return float(duration)
+
+
+def _optional_str(data: dict[str, Any], key: str) -> str | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise MusicGeneratorError(f"'{key}' doit être une chaîne non vide.")
+    return value.strip()
+
+
+def parse_track(
+    item: dict[str, Any],
+    *,
+    index: int,
+    base_prompt: str,
+    default_duration: float,
+    default_additional: str | None,
+) -> TrackConfig:
+    unknown = set(item.keys()) - TRACK_KEYS
+    if unknown:
+        keys = ", ".join(sorted(unknown))
+        raise MusicGeneratorError(
+            f"Clé(s) inconnue(s) dans tracks[{index}]: {keys}."
+        )
+
+    title = item.get("title")
+    if title is None:
+        title = f"track-{index:02d}"
+    elif not isinstance(title, str) or not title.strip():
+        raise MusicGeneratorError(
+            f"'tracks[{index}].title' doit être une chaîne non vide."
+        )
+    else:
+        title = title.strip()
+
+    duration = _validate_duration(
+        item.get("duration", default_duration),
+        context=f"'tracks[{index}].duration'",
+    )
+
+    track_additional = _optional_str(item, "additional_prompt")
+
+    return TrackConfig(
+        title=title,
+        duration=duration,
+        prompt=resolve_prompt(base_prompt, default_additional, track_additional),
+    )
+
+
 def parse_batch_config(data: dict[str, Any]) -> BatchConfig:
-    prompt = _require_str(data, "prompt")
+    base_prompt = _require_str(data, "prompt")
     prefix = _require_str(data, "prefix")
 
-    count = data.get("count", 1)
-    if not isinstance(count, int) or count <= 0:
-        raise MusicGeneratorError("'count' doit être un entier strictement positif.")
+    tracks_raw = data.get("tracks")
+    if not isinstance(tracks_raw, list) or not tracks_raw:
+        raise MusicGeneratorError("'tracks' doit être une liste non vide.")
 
-    titles_raw = data.get("titles")
-    if titles_raw is None:
-        titles = [f"track-{i:02d}" for i in range(1, count + 1)]
-    else:
-        if not isinstance(titles_raw, list) or not all(
-            isinstance(item, str) and item.strip() for item in titles_raw
-        ):
-            raise MusicGeneratorError(
-                "'titles' doit être une liste de chaînes non vides."
-            )
-        titles = [item.strip() for item in titles_raw]
-        if len(titles) != count:
-            raise MusicGeneratorError(
-                f"'titles' contient {len(titles)} entrée(s) pour count={count}."
-            )
+    default_duration = _validate_duration(
+        data.get("default_duration", DEFAULT_DURATION),
+        context="'default_duration'",
+    )
 
-    duration = data.get("duration", 150)
-    if not isinstance(duration, (int, float)) or duration <= 0:
-        raise MusicGeneratorError("'duration' doit être un nombre strictement positif.")
+    default_additional = _optional_str(data, "default_additional_prompt")
+
+    tracks = [
+        parse_track(
+            item if isinstance(item, dict) else _invalid_track(index),
+            index=index,
+            base_prompt=base_prompt,
+            default_duration=default_duration,
+            default_additional=default_additional,
+        )
+        for index, item in enumerate(tracks_raw, start=1)
+    ]
 
     steps = data.get("steps", 8)
     if not isinstance(steps, int) or steps <= 0:
@@ -139,16 +214,20 @@ def parse_batch_config(data: dict[str, Any]) -> BatchConfig:
 
     return BatchConfig(
         prefix=prefix.strip().rstrip("_"),
-        prompt=prompt.strip(),
         output_dir=output_dir,
-        duration=float(duration),
         steps=steps,
         negative_prompt=negative_prompt.strip(),
         mp3_bitrate=mp3_bitrate.strip(),
-        count=count,
-        titles=titles,
+        tracks=tracks,
         author=author.strip() if isinstance(author, str) else None,
         album=album.strip() if isinstance(album, str) else None,
+    )
+
+
+def _invalid_track(index: int) -> dict[str, Any]:
+    raise MusicGeneratorError(
+        f"'tracks[{index}]' doit être un objet JSON (ex. {{}} ou "
+        '{"title": "track-01", "duration": 120}).'
     )
 
 
@@ -194,22 +273,23 @@ def main() -> None:
         sys.exit(1)
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
+    total = len(config.tracks)
 
-    for i, title in enumerate(config.titles, start=1):
+    for i, track in enumerate(config.tracks, start=1):
         seed = random.randint(1, 1_000_000)
-        output = config.output_dir / output_filename(config.prefix, seed, title)
-        print(f"[{i}/{config.count}] seed={seed} → {output}")
+        output = config.output_dir / output_filename(config.prefix, seed, track.title)
+        print(f"[{i}/{total}] seed={seed} → {output}")
 
         try:
             generator.generate_to_file(
-                prompt=config.prompt,
+                prompt=track.prompt,
                 output_path=output,
-                duration=config.duration,
+                duration=track.duration,
                 negative_prompt=config.negative_prompt,
                 seed=seed,
                 steps=config.steps,
                 mp3_bitrate=config.mp3_bitrate,
-                title=title,
+                title=track.title,
                 artist=config.author,
                 album=config.album,
             )
@@ -217,7 +297,7 @@ def main() -> None:
             print(f"Erreur: {exc}", file=sys.stderr)
             sys.exit(1)
 
-        print(f"  Fichier généré: {output} ({config.duration:g} s)")
+        print(f"  Fichier généré: {output} ({track.duration:g} s)")
 
 
 if __name__ == "__main__":

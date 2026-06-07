@@ -134,11 +134,35 @@ For multiple tracks without reloading the model on each call, use `test_generate
 
 ```bash
 python test_generate_mul.py presets/neoclassical.json
-python test_generate_mul.py --json '{"prefix":"neoclassical","prompt":"...","count":1,"titles":["demo"]}'
+python test_generate_mul.py --json '{"prefix":"demo","prompt":"ambient piano, no vocals","tracks":[{}]}'
 cat presets/neoclassical.json | python test_generate_mul.py -
 ```
 
-Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from `titles`, `author`, and `album`.
+Preset fields:
+
+| Field | Required | Default | Description |
+|-------|----------|---------|-------------|
+| `prefix` | yes | — | Output filename prefix |
+| `prompt` | yes | — | Base text prompt (style, instrumentation, …) |
+| `tracks` | yes | — | Non-empty list of track objects (see below) |
+| `default_duration` | no | `150` | Duration in seconds when a track omits `duration` |
+| `default_additional_prompt` | no | — | Appended to `prompt` with `", "` when a track has no `additional_prompt` |
+| `output_dir` | no | `/data/media/stable_audio` | Output directory |
+| `steps` | no | `8` | Diffusion steps |
+| `negative_prompt` | no | `vocals, singing, speech, lyrics` | Negative prompt |
+| `mp3_bitrate` | no | `192k` | MP3 bitrate |
+| `author` | no | — | ID3 artist tag |
+| `album` | no | — | ID3 album tag |
+
+Each entry in `tracks` is an object. An empty object `{}` uses all defaults (auto title `track-NN`, `default_duration`, `default_additional_prompt`). Per-track fields:
+
+| Field | Required | Default | Description |
+|-------|----------|---------|-------------|
+| `title` | no | `track-NN` | Track title (ID3 + filename slug) |
+| `duration` | no | `default_duration` | Duration in seconds (1–380) |
+| `additional_prompt` | no | `default_additional_prompt` | Appended to `prompt` with `", "` (overrides the default for that track) |
+
+Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from track `title`, `author`, and `album`.
 
 Or the shell catalogue script `test_generate.sh` (one `music.py` process per track, model reloaded each time).
 
