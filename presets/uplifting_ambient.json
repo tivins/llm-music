@@ -2,7 +2,7 @@
     "prefix": "uplifting_ambient",
     "prompt": "Uplifting ambient instrumental, bright shimmering synth pads, gentle pulse, airy textures, hopeful and expansive, no vocals",
     "default_additional_prompt": "78 BPM",
-    "output_dir": "/data/media/stable_audio",
+    "output_dir": "/data/media/stable_audio/first_light_sessions",
     "album": "First Light Sessions",
     "author": "John Doe (Stable Audio 3)",
     "default_duration": 150,

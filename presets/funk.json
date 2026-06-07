@@ -1,0 +1,24 @@
+{
+    "prefix": "funk",
+    "prompt": "Funk instrumental, tight drum groove, slap bass, wah guitar, syncopated and groovy, no vocals",
+    "default_additional_prompt": "105 BPM",
+    "output_dir": "/data/media/stable_audio/grit_and_groove",
+    "album": "Grit & Groove",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Brick Alley Bounce", "duration": 125, "additional_prompt": "110 BPM"},
+        {"title": "Wah Pedal Fever", "duration": 115, "additional_prompt": "112 BPM"},
+        {"title": "Slapback Night", "duration": 140, "additional_prompt": "102 BPM"},
+        {"title": "One Two Step", "duration": 105, "additional_prompt": "115 BPM"},
+        {"title": "Rubber Sole", "duration": 150, "additional_prompt": "108 BPM"},
+        {"title": "Mirror Ball Static", "duration": 135, "additional_prompt": "100 BPM"},
+        {"title": "Deep Pocket", "duration": 165, "additional_prompt": "95 BPM"},
+        {"title": "Chicken Grease", "duration": 120, "additional_prompt": "114 BPM"},
+        {"title": "Basement Jam", "duration": 155, "additional_prompt": "98 BPM"},
+        {"title": "Last Call Funk", "duration": 130, "additional_prompt": "88 BPM"}
+    ]
+}

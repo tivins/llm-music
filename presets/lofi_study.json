@@ -2,7 +2,7 @@
     "prefix": "lofi_study",
     "prompt": "Lo-fi hip hop instrumental, warm vinyl crackle, soft Rhodes piano, gentle brushed drums, cozy and focused study mood, no vocals",
     "default_additional_prompt": "72 BPM",
-    "output_dir": "/data/media/stable_audio",
+    "output_dir": "/data/media/stable_audio/after_hours_vol_ii",
     "album": "After Hours Vol. II",
     "author": "John Doe (Stable Audio 3)",
     "default_duration": 150,

@@ -1,0 +1,24 @@
+{
+    "prefix": "acoustic_warm",
+    "prompt": "Acoustic fingerstyle guitar instrumental, nylon strings, warm room reverb, gentle and unhurried, no vocals",
+    "default_additional_prompt": "76 BPM",
+    "output_dir": "/data/media/stable_audio/wooden_room",
+    "album": "Wooden Room Sessions",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Sun on Cedar", "duration": 125, "additional_prompt": "80 BPM"},
+        {"title": "Porch Swing", "duration": 140, "additional_prompt": "74 BPM"},
+        {"title": "Riverbank Sketch", "duration": 165, "additional_prompt": "68 BPM"},
+        {"title": "Tin Cup Tea", "duration": 110, "additional_prompt": "82 BPM"},
+        {"title": "Worn Fretboard", "duration": 150, "additional_prompt": "76 BPM"},
+        {"title": "Hillside Hum", "duration": 135, "additional_prompt": "72 BPM"},
+        {"title": "Ember Tune", "duration": 155, "additional_prompt": "64 BPM"},
+        {"title": "Picking Daisies", "duration": 105, "additional_prompt": "84 BPM"},
+        {"title": "Old Maple", "duration": 170, "additional_prompt": "70 BPM"},
+        {"title": "Nightfall Strum", "duration": 95, "additional_prompt": "58 BPM"}
+    ]
+}

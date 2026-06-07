@@ -1,0 +1,24 @@
+{
+    "prefix": "blues",
+    "prompt": "Electric blues instrumental, overdriven guitar licks, shuffle drums, walking bass, raw and soulful, no vocals",
+    "default_additional_prompt": "84 BPM",
+    "output_dir": "/data/media/stable_audio/back_porch_lights",
+    "album": "Back Porch Lights",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Back Porch Shuffle", "duration": 140, "additional_prompt": "82 BPM"},
+        {"title": "Bottleneck Sun", "duration": 125, "additional_prompt": "88 BPM"},
+        {"title": "Juke Joint Fever", "duration": 115, "additional_prompt": "92 BPM"},
+        {"title": "Slow Burn", "duration": 175, "additional_prompt": "68 BPM"},
+        {"title": "Third Rail", "duration": 130, "additional_prompt": "86 BPM"},
+        {"title": "Delta Dust", "duration": 150, "additional_prompt": "78 BPM"},
+        {"title": "Two String Reply", "duration": 120, "additional_prompt": "90 BPM"},
+        {"title": "Slide Guitar Shadow", "duration": 135, "additional_prompt": "80 BPM"},
+        {"title": "Hot Plate", "duration": 110, "additional_prompt": "94 BPM"},
+        {"title": "Lights Down Low", "duration": 155, "additional_prompt": "72 BPM"}
+    ]
+}

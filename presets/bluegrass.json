@@ -1,0 +1,24 @@
+{
+    "prefix": "bluegrass",
+    "prompt": "Bluegrass instrumental, banjo and mandolin, upright bass, brisk acoustic picking, sunny porch energy, no vocals",
+    "default_additional_prompt": "140 BPM",
+    "output_dir": "/data/media/stable_audio/high_lonesome_strings",
+    "album": "High Lonesome Strings",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Barn Door Reel", "duration": 120, "additional_prompt": "150 BPM"},
+        {"title": "Hickory Bend", "duration": 130, "additional_prompt": "145 BPM"},
+        {"title": "Creekside Run", "duration": 115, "additional_prompt": "155 BPM"},
+        {"title": "Pawpaw Blossom", "duration": 140, "additional_prompt": "138 BPM"},
+        {"title": "Split Rail Waltz", "duration": 165, "additional_prompt": "120 BPM"},
+        {"title": "Tin Roof Pickin", "duration": 125, "additional_prompt": "148 BPM"},
+        {"title": "Cumberland Hop", "duration": 135, "additional_prompt": "142 BPM"},
+        {"title": "Lazy Hound Rest", "duration": 175, "additional_prompt": "110 BPM"},
+        {"title": "Flour Sack Stomp", "duration": 110, "additional_prompt": "152 BPM"},
+        {"title": "Moon Over Meadow", "duration": 145, "additional_prompt": "128 BPM"}
+    ]
+}

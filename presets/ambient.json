@@ -1,0 +1,24 @@
+{
+    "prefix": "ambient",
+    "prompt": "ambient, no vocals",
+    "default_additional_prompt": "70 BPM",
+    "output_dir": "/data/media/stable_audio/drift_atlas",
+    "album": "Drift Atlas",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Still Water", "duration": 170, "additional_prompt": "62 BPM"},
+        {"title": "Pale Light", "duration": 125, "additional_prompt": "74 BPM"},
+        {"title": "Distant Echo", "duration": 155, "additional_prompt": "68 BPM"},
+        {"title": "Breath", "duration": 105, "additional_prompt": "80 BPM"},
+        {"title": "Suspended", "duration": 150, "additional_prompt": "65 BPM"},
+        {"title": "Thin Air", "duration": 130, "additional_prompt": "72 BPM"},
+        {"title": "Afterglow", "duration": 175, "additional_prompt": "58 BPM"},
+        {"title": "Pulse", "duration": 100, "additional_prompt": "85 BPM"},
+        {"title": "Veil", "duration": 140, "additional_prompt": "70 BPM"},
+        {"title": "Fade", "duration": 95, "additional_prompt": "55 BPM"}
+    ]
+}

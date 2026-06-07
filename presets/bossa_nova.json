@@ -1,0 +1,24 @@
+{
+    "prefix": "bossa_nova",
+    "prompt": "Bossa nova instrumental, nylon guitar, soft brushed drums, warm upright bass, breezy and swaying, no vocals",
+    "default_additional_prompt": "120 BPM",
+    "output_dir": "/data/media/stable_audio/tide_and_terrace",
+    "album": "Tide & Terrace",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Terrace Breeze", "duration": 130, "additional_prompt": "118 BPM"},
+        {"title": "Tide Pool", "duration": 145, "additional_prompt": "122 BPM"},
+        {"title": "Cafe Shade", "duration": 120, "additional_prompt": "124 BPM"},
+        {"title": "Samba Sidewalk", "duration": 115, "additional_prompt": "128 BPM"},
+        {"title": "Harbor Late", "duration": 160, "additional_prompt": "110 BPM"},
+        {"title": "Coconut Street", "duration": 135, "additional_prompt": "120 BPM"},
+        {"title": "Palm Frond", "duration": 125, "additional_prompt": "116 BPM"},
+        {"title": "Sundress Steps", "duration": 110, "additional_prompt": "126 BPM"},
+        {"title": "Ocean Lull", "duration": 170, "additional_prompt": "104 BPM"},
+        {"title": "Last Wave", "duration": 100, "additional_prompt": "108 BPM"}
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "prefix": "folk_rock",
+    "prompt": "Folk rock instrumental, jangly electric guitar, acoustic rhythm, steady drum groove, dusty and road-worn, no vocals",
+    "default_additional_prompt": "108 BPM",
+    "output_dir": "/data/media/stable_audio/dust_and_highway",
+    "album": "Dust & Highway",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Dust Road", "duration": 140, "additional_prompt": "112 BPM"},
+        {"title": "Rusted Sign", "duration": 125, "additional_prompt": "104 BPM"},
+        {"title": "County Line", "duration": 160, "additional_prompt": "100 BPM"},
+        {"title": "Backseat Sky", "duration": 115, "additional_prompt": "115 BPM"},
+        {"title": "Two Lane Prayer", "duration": 150, "additional_prompt": "106 BPM"},
+        {"title": "Telegraph Wire", "duration": 135, "additional_prompt": "110 BPM"},
+        {"title": "Sundown Gear", "duration": 170, "additional_prompt": "92 BPM"},
+        {"title": "Gas Station Glow", "duration": 120, "additional_prompt": "118 BPM"},
+        {"title": "Hollow Valley", "duration": 155, "additional_prompt": "98 BPM"},
+        {"title": "Last Mile Home", "duration": 130, "additional_prompt": "88 BPM"}
+    ]
+}

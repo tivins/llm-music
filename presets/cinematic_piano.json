@@ -1,0 +1,24 @@
+{
+    "prefix": "cinematic_piano",
+    "prompt": "Cinematic instrumental, solo felt piano, sparse string swells, introspective film score mood, no vocals",
+    "default_additional_prompt": "64 BPM",
+    "output_dir": "/data/media/stable_audio/quiet_frames",
+    "album": "Quiet Frames",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Opening Credits", "duration": 120, "additional_prompt": "60 BPM"},
+        {"title": "Empty Corridor", "duration": 145, "additional_prompt": "64 BPM"},
+        {"title": "Letter Unread", "duration": 160, "additional_prompt": "58 BPM"},
+        {"title": "Flicker", "duration": 100, "additional_prompt": "72 BPM"},
+        {"title": "Hold the Shot", "duration": 155, "additional_prompt": "62 BPM"},
+        {"title": "Borrowed Time", "duration": 135, "additional_prompt": "66 BPM"},
+        {"title": "Last Frame", "duration": 175, "additional_prompt": "55 BPM"},
+        {"title": "Window Seat", "duration": 115, "additional_prompt": "70 BPM"},
+        {"title": "Soft Cut", "duration": 130, "additional_prompt": "63 BPM"},
+        {"title": "Roll Credits", "duration": 90, "additional_prompt": "52 BPM"}
+    ]
+}

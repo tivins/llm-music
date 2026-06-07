@@ -1,0 +1,24 @@
+{
+    "prefix": "triphop",
+    "prompt": "Trip hop instrumental, downtempo breakbeat, deep sub bass, noir piano chords, smoky and hypnotic, no vocals",
+    "default_additional_prompt": "90 BPM",
+    "output_dir": "/data/media/stable_audio/smoke_and_velvet",
+    "album": "Smoke & Velvet",
+    "author": "John Doe (Stable Audio 3)",
+    "default_duration": 150,
+    "steps": 8,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "mp3_bitrate": "320k",
+    "tracks": [
+        {"title": "Neon Alley", "duration": 155, "additional_prompt": "88 BPM"},
+        {"title": "Ash and Amber", "duration": 140, "additional_prompt": "92 BPM"},
+        {"title": "Velvet Static", "duration": 125, "additional_prompt": "85 BPM"},
+        {"title": "Broken Mirror", "duration": 170, "additional_prompt": "78 BPM"},
+        {"title": "Cigarette Halo", "duration": 115, "additional_prompt": "94 BPM"},
+        {"title": "Basement Echo", "duration": 160, "additional_prompt": "82 BPM"},
+        {"title": "Chrome Rain", "duration": 130, "additional_prompt": "90 BPM"},
+        {"title": "Midnight Sample", "duration": 145, "additional_prompt": "86 BPM"},
+        {"title": "Fog Machine", "duration": 120, "additional_prompt": "96 BPM"},
+        {"title": "Exit Sign Glow", "duration": 100, "additional_prompt": "72 BPM"}
+    ]
+}
