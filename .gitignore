@@ -5,3 +5,5 @@ test_outputs/
 *.txt
 __pycache__/
 .venv/
+.cache/
+tmp/
