@@ -78,6 +78,7 @@ WAV is written first (or to a temp file), then converted via **ffmpeg** (`libmp3
 |-----|---------|
 | `title` | prompt (visible in most players) |
 | `artist` | `Stable Audio 3` |
+| `album` | optional — batch presets (`presets/*.json`) |
 | `prompt` | prompt (custom field) |
 | `negative_prompt` | negative prompt |
 | `seed` | seed actually used |
@@ -137,7 +138,7 @@ python test_generate_mul.py --json '{"prefix":"neoclassical","prompt":"...","cou
 cat presets/neoclassical.json | python test_generate_mul.py -
 ```
 
-Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from `titles` and `author`.
+Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from `titles`, `author`, and `album`.
 
 Or the shell catalogue script `test_generate.sh` (one `music.py` process per track, model reloaded each time).
 

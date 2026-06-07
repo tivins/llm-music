@@ -2,6 +2,8 @@
     "prefix": "neoclassical",
     "prompt": "Neo-classical instrumental, delicate piano motif, ambient string pad, bittersweet and reflective, 68 BPM, no vocals",
     "output_dir": "/data/media/stable_audio",
+    "album": "Neo-classical I",
+    "author": "John Doe (Stable Audio 3)",
     "duration": 150,
     "steps": 8,
     "negative_prompt": "vocals, singing, speech, lyrics",
@@ -18,6 +20,5 @@
         "track-08",
         "track-09",
         "track-10"
-    ],
-    "author": "John Doe (Stable Audio 3)"
+    ]
 }

@@ -95,6 +95,7 @@ class MusicGenerator:
         mp3_bitrate: str = DEFAULT_MP3_BITRATE,
         title: str | None = None,
         artist: str | None = None,
+        album: str | None = None,
     ) -> tuple[Path, int]:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -126,6 +127,7 @@ class MusicGenerator:
                         mp3_bitrate=mp3_bitrate,
                         title=title,
                         artist=artist,
+                        album=album,
                     ),
                 )
             finally:
@@ -198,9 +200,10 @@ def _generation_metadata(
     mp3_bitrate: str,
     title: str | None = None,
     artist: str | None = None,
+    album: str | None = None,
 ) -> dict[str, str]:
     now = datetime.now().astimezone()
-    return {
+    metadata = {
         "title": title if title is not None else prompt,
         "artist": artist if artist is not None else "Stable Audio 3",
         "prompt": prompt,
@@ -214,6 +217,9 @@ def _generation_metadata(
         "year": now.strftime("%Y"),
         "generated_at": now.isoformat(timespec="seconds"),
     }
+    if album is not None:
+        metadata["album"] = album
+    return metadata
 
 
 def _ffmpeg_metadata_args(metadata: dict[str, str]) -> list[str]:

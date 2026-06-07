@@ -35,6 +35,7 @@ class BatchConfig:
     count: int
     titles: list[str]
     author: str | None
+    album: str | None
 
 
 def parse_args() -> argparse.Namespace:
@@ -132,6 +133,10 @@ def parse_batch_config(data: dict[str, Any]) -> BatchConfig:
     if author is not None and (not isinstance(author, str) or not author.strip()):
         raise MusicGeneratorError("'author' doit être une chaîne non vide.")
 
+    album = data.get("album")
+    if album is not None and (not isinstance(album, str) or not album.strip()):
+        raise MusicGeneratorError("'album' doit être une chaîne non vide.")
+
     return BatchConfig(
         prefix=prefix.strip().rstrip("_"),
         prompt=prompt.strip(),
@@ -143,6 +148,7 @@ def parse_batch_config(data: dict[str, Any]) -> BatchConfig:
         count=count,
         titles=titles,
         author=author.strip() if isinstance(author, str) else None,
+        album=album.strip() if isinstance(album, str) else None,
     )
 
 
@@ -205,6 +211,7 @@ def main() -> None:
                 mp3_bitrate=config.mp3_bitrate,
                 title=title,
                 artist=config.author,
+                album=config.album,
             )
         except MusicGeneratorError as exc:
             print(f"Erreur: {exc}", file=sys.stderr)
