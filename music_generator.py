@@ -93,6 +93,8 @@ class MusicGenerator:
         seed: int = -1,
         steps: int = 8,
         mp3_bitrate: str = DEFAULT_MP3_BITRATE,
+        title: str | None = None,
+        artist: str | None = None,
     ) -> tuple[Path, int]:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,6 +124,8 @@ class MusicGenerator:
                         duration=duration,
                         model_name=self._model_name,
                         mp3_bitrate=mp3_bitrate,
+                        title=title,
+                        artist=artist,
                     ),
                 )
             finally:
@@ -192,11 +196,13 @@ def _generation_metadata(
     duration: float,
     model_name: str,
     mp3_bitrate: str,
+    title: str | None = None,
+    artist: str | None = None,
 ) -> dict[str, str]:
     now = datetime.now().astimezone()
     return {
-        "title": prompt,
-        "artist": "Stable Audio 3",
+        "title": title if title is not None else prompt,
+        "artist": artist if artist is not None else "Stable Audio 3",
         "prompt": prompt,
         "negative_prompt": negative_prompt,
         "seed": str(seed),

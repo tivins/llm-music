@@ -129,11 +129,15 @@ Errors go to **stderr**; success messages go to **stdout** (`Fichier généré: 
 
 ### Batch generation (model loaded once)
 
-For multiple tracks without reloading the model on each call, use `MusicGenerator` directly — see `test_generate_mul.py`:
+For multiple tracks without reloading the model on each call, use `test_generate_mul.py` with a JSON preset under `presets/`:
 
 ```bash
-python test_generate_mul.py
+python test_generate_mul.py presets/neoclassical.json
+python test_generate_mul.py --json '{"prefix":"neoclassical","prompt":"...","count":1,"titles":["demo"]}'
+cat presets/neoclassical.json | python test_generate_mul.py -
 ```
+
+Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from `titles` and `author`.
 
 Or the shell catalogue script `test_generate.sh` (one `music.py` process per track, model reloaded each time).
 
@@ -145,6 +149,7 @@ music/
 ├── music_generator.py    # MusicGenerator class, MP3 conversion, ID3 metadata
 ├── test_generate.sh      # Batch catalogue (28 prompts, shell)
 ├── test_generate_mul.py  # Batch generation — model loaded once
+├── presets/              # JSON batch configs (e.g. neoclassical.json)
 ├── install.md            # Detailed installation (uv, CUDA, Flash Attention, HF)
 ├── readme.md             # This file
 ├── .gitignore
