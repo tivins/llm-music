@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""API HTTP — modèle chargé une fois, générations via POST /generate."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import tempfile
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from music_generator import (
+    DEFAULT_DURATION,
+    DEFAULT_MP3_BITRATE,
+    DEFAULT_NEGATIVE_PROMPT,
+    MAX_DURATION,
+    MusicGenerator,
+    MusicGeneratorError,
+)
+
+_generation_lock = asyncio.Lock()
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    duration: float = Field(default=DEFAULT_DURATION, gt=0, le=MAX_DURATION)
+    negative_prompt: str = Field(default=DEFAULT_NEGATIVE_PROMPT, min_length=1)
+    seed: int = Field(default=-1, ge=-1)
+    steps: int = Field(default=8, gt=0)
+    mp3_bitrate: str = Field(default=DEFAULT_MP3_BITRATE, min_length=1)
+    title: str | None = None
+    artist: str | None = None
+    album: str | None = None
+
+
+class GenerateResponse(BaseModel):
+    seed: int
+    duration: float
+    prompt: str
+    negative_prompt: str
+    steps: int
+    mp3_bitrate: str
+    content_type: str
+    filename: str
+    size_bytes: int
+    data: str
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        app.state.generator = MusicGenerator()
+    except MusicGeneratorError as exc:
+        raise RuntimeError(f"Échec chargement modèle: {exc}") from exc
+    yield
+
+
+app = FastAPI(
+    title="llm-music",
+    description="Génération musicale Stable Audio 3 Medium (modèle chargé au démarrage).",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health", response_model=None)
+async def health() -> dict[str, Any] | JSONResponse:
+    generator: MusicGenerator | None = getattr(app.state, "generator", None)
+    body = {
+        "status": "ok" if generator is not None else "loading",
+        "model_loaded": generator is not None,
+        "busy": _generation_lock.locked(),
+    }
+    if body["status"] != "ok":
+        return JSONResponse(status_code=503, content=body)
+    return body
+
+
+def _generate_mp3_bytes(
+    generator: MusicGenerator,
+    request: GenerateRequest,
+) -> tuple[bytes, int]:
+    with tempfile.TemporaryDirectory(prefix="llm-music-") as tmp_dir:
+        output_path = Path(tmp_dir) / "output.mp3"
+        _, seed = generator.generate_to_file(
+            prompt=request.prompt.strip(),
+            output_path=output_path,
+            duration=request.duration,
+            negative_prompt=request.negative_prompt,
+            seed=request.seed,
+            steps=request.steps,
+            mp3_bitrate=request.mp3_bitrate,
+            title=request.title,
+            artist=request.artist,
+            album=request.album,
+        )
+        return output_path.read_bytes(), seed
+
+
+@app.post("/generate", response_model=GenerateResponse)
+async def generate(request: GenerateRequest) -> GenerateResponse:
+    generator: MusicGenerator = app.state.generator
+
+    async with _generation_lock:
+        try:
+            mp3_bytes, seed = await asyncio.to_thread(
+                _generate_mp3_bytes,
+                generator,
+                request,
+            )
+        except MusicGeneratorError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return GenerateResponse(
+        seed=seed,
+        duration=request.duration,
+        prompt=request.prompt.strip(),
+        negative_prompt=request.negative_prompt,
+        steps=request.steps,
+        mp3_bitrate=request.mp3_bitrate,
+        content_type="audio/mpeg",
+        filename="output.mp3",
+        size_bytes=len(mp3_bytes),
+        data=base64.b64encode(mp3_bytes).decode("ascii"),
+    )

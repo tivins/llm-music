@@ -1,14 +1,14 @@
 # Music — Stable Audio 3 Medium
 
-Minimal CLI wrapper around [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) (**Medium** model) to generate instrumental music from a text prompt into a WAV or MP3 file. MP3 output embeds generation parameters (prompt, seed, date, etc.) as ID3 tags.
+Minimal CLI and HTTP API around [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) (**Medium** model) to generate instrumental music from a text prompt. The CLI writes WAV or MP3 files; the API returns MP3 as base64 in JSON. MP3 output embeds generation parameters (prompt, seed, date, etc.) as ID3 tags.
 
 ## Context for AI agents / developers
 
 | Item | Value |
 |------|-------|
 | Language | Python 3.11 |
-| Entry points | `music.py` (CLI), `music_generator.py` (reusable `MusicGenerator` class) |
-| Runtime dependencies | `stable-audio-3` (from GitHub), `torch==2.7.1`, `torchaudio==2.7.1`, `flash-attn`, `numpy` |
+| Entry points | `music.py` (CLI single track), `test_generate_mul.py` (CLI batch), `server.py` (HTTP API), `music_generator.py` (reusable `MusicGenerator` class) |
+| Runtime dependencies | `stable-audio-3` (from GitHub), `torch==2.7.1`, `torchaudio==2.7.1`, `flash-attn`, `numpy`, `fastapi`, `uvicorn` (API only) |
 | System dependencies | `ffmpeg` (required for MP3 output and ID3 tags) |
 | Fixed model | `stabilityai/stable-audio-3-medium` (alias `medium`) |
 | GPU | CUDA required (Flash Attention 2) — ~6,5 Go VRAM à 120 s sur 16 Go |
@@ -29,6 +29,7 @@ uv pip install torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytor
 uv pip install "stable-audio-3 @ git+https://github.com/Stability-AI/stable-audio-3.git"
 # Flash Attention 2 — voir install.md pour la roue adaptée à votre CUDA / Python
 uv pip install --no-deps https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.7.16/flash_attn-2.8.3+cu128torch2.7-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+uv pip install fastapi uvicorn   # HTTP API (server.py) only
 huggingface-cli login   # modèle gated : accepter la licence sur Hugging Face d'abord
 ```
 
@@ -166,12 +167,104 @@ Output files: `{prefix}_{seed}_{title_slug}.mp3` with ID3 tags from track `title
 
 Or the shell catalogue script `test_generate.sh` (one `music.py` process per track, model reloaded each time).
 
+### HTTP API (model loaded once)
+
+`server.py` exposes a local FastAPI server: the model is loaded once at startup, then each `POST /generate` reuses the same `MusicGenerator` instance. Output is written to a temporary directory, read into memory, then deleted — nothing is kept on disk on the server.
+
+```bash
+source .venv/bin/activate
+uvicorn server:app --host 127.0.0.1 --port 8000
+```
+
+Startup loads the model (same cost as the first CLI run). Subsequent requests skip reload.
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | `GET` | Model loaded? Generation in progress? |
+| `/generate` | `POST` | Generate one track, return JSON with base64 MP3 |
+
+`GET /health` response (HTTP **200** when ready, **503** otherwise):
+
+```json
+{ "status": "ok", "model_loaded": true, "busy": false }
+```
+
+`busy: true` still returns **200** (service healthy, generation in progress). Use `curl -f` to fail on 503 — handy while waiting for startup:
+
+```bash
+until curl -sf http://127.0.0.1:8000/health; do sleep 2; done
+```
+
+`POST /generate` request body (JSON):
+
+| Field | Required | Default | Description |
+|-------|----------|---------|-------------|
+| `prompt` | yes | — | Text prompt |
+| `duration` | no | `120` | Duration in seconds (1–380) |
+| `negative_prompt` | no | `vocals, singing, speech, lyrics` | Negative prompt |
+| `seed` | no | `-1` | Random seed (`-1` = random) |
+| `steps` | no | `8` | Diffusion steps |
+| `mp3_bitrate` | no | `192k` | MP3 bitrate |
+| `title` | no | — | ID3 title (defaults to prompt) |
+| `artist` | no | — | ID3 artist (defaults to `Stable Audio 3`) |
+| `album` | no | — | ID3 album |
+
+`POST /generate` response (JSON):
+
+| Field | Description |
+|-------|-------------|
+| `seed` | Seed actually used |
+| `duration`, `prompt`, `negative_prompt`, `steps`, `mp3_bitrate` | Echo of generation parameters |
+| `content_type` | `audio/mpeg` |
+| `filename` | Suggested filename (`output.mp3`) |
+| `size_bytes` | Decoded MP3 size |
+| `data` | MP3 bytes, base64-encoded |
+
+Example with `curl`:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/generate \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "ambient piano, instrumental, no vocals", "duration": 60}' \
+  | python3 -c "
+import sys, json, base64
+body = json.load(sys.stdin)
+open('track.mp3', 'wb').write(base64.b64decode(body['data']))
+print(f\"seed={body['seed']}, {body['size_bytes']} bytes\")
+"
+```
+
+Decode in Python:
+
+```python
+import base64
+import requests
+
+r = requests.post(
+    "http://127.0.0.1:8000/generate",
+    json={"prompt": "neoclassical piano, instrumental", "duration": 120},
+    timeout=600,
+)
+r.raise_for_status()
+body = r.json()
+open("track.mp3", "wb").write(base64.b64decode(body["data"]))
+```
+
+Notes:
+
+- No authentication (intended for local use).
+- One generation at a time (`asyncio.Lock`) — concurrent requests wait on the GPU.
+- Long requests: set client timeout to several minutes (e.g. 600 s).
+- OpenAPI docs: `http://127.0.0.1:8000/docs` while the server is running.
+- Base64 adds ~33 % overhead vs raw binary; acceptable for a simple JSON API.
+
 ## Repository layout
 
 ```
 music/
-├── music.py              # CLI entry point
+├── music.py              # CLI entry point (single track)
 ├── music_generator.py    # MusicGenerator class, MP3 conversion, ID3 metadata
+├── server.py             # HTTP API (FastAPI) — model loaded once
 ├── test_generate.sh      # Batch catalogue (28 prompts, shell)
 ├── test_generate_mul.py  # Batch generation — model loaded once
 ├── presets/              # JSON batch configs (e.g. neoclassical.json)
@@ -232,6 +325,7 @@ python music.py --help
 python music.py -p "ambient electronic instrumental, no vocals" -d 10 -o /tmp/test.wav
 python music.py -p "ambient electronic instrumental, no vocals" -d 10 -o /tmp/test.mp3
 ffprobe -v quiet -show_entries format_tags -of default=noprint_wrappers=1 /tmp/test.mp3
+curl -sf http://127.0.0.1:8000/health   # with uvicorn server:app running (-f fails on 503)
 ```
 
 Test `*.wav`, `*.mp3` and `*.txt` files stay local (gitignore).
@@ -277,7 +371,8 @@ When modifying this repository:
 4. Put reusable generation logic in `music_generator.py`; keep `music.py` thin (argparse + CLI).
 5. Stable Audio 3 Medium requires CUDA + Flash Attention 2 — do not document CPU-only paths for this model.
 6. Pin `torch` / `torchaudio` to versions compatible with `stable-audio-3` (`2.7.1` at time of writing).
-7. When adding features, document the CLI, MP3 tags, and exit codes here.
+7. When adding features, document the CLI, HTTP API, MP3 tags, and exit codes here.
+8. Keep `server.py` thin: reuse `MusicGenerator`; no persistent output files on the API server (temp dir only).
 
 ## License / model
 
