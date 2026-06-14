@@ -34,7 +34,7 @@ class GenerateRequest(BaseModel):
     steps: int = Field(default=8, gt=0)
     mp3_bitrate: str = Field(default=DEFAULT_MP3_BITRATE, min_length=1)
     title: str | None = None
-    artist: str | None = None
+    author: str | None = None
     album: str | None = None
 
 
@@ -45,6 +45,9 @@ class GenerateResponse(BaseModel):
     negative_prompt: str
     steps: int
     mp3_bitrate: str
+    title: str
+    author: str
+    album: str | None
     content_type: str
     filename: str
     size_bytes: int
@@ -95,7 +98,7 @@ def _generate_mp3_bytes(
             steps=request.steps,
             mp3_bitrate=request.mp3_bitrate,
             title=request.title,
-            artist=request.artist,
+            artist=request.author,
             album=request.album,
         )
         return output_path.read_bytes(), seed
@@ -115,13 +118,20 @@ async def generate(request: GenerateRequest) -> GenerateResponse:
         except MusicGeneratorError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    prompt = request.prompt.strip()
+    title = request.title if request.title is not None else prompt
+    author = request.author if request.author is not None else "Stable Audio 3"
+
     return GenerateResponse(
         seed=seed,
         duration=request.duration,
-        prompt=request.prompt.strip(),
+        prompt=prompt,
         negative_prompt=request.negative_prompt,
         steps=request.steps,
         mp3_bitrate=request.mp3_bitrate,
+        title=title,
+        author=author,
+        album=request.album,
         content_type="audio/mpeg",
         filename="output.mp3",
         size_bytes=len(mp3_bytes),

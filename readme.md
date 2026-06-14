@@ -205,8 +205,8 @@ until curl -sf http://127.0.0.1:8000/health; do sleep 2; done
 | `seed` | no | `-1` | Random seed (`-1` = random) |
 | `steps` | no | `8` | Diffusion steps |
 | `mp3_bitrate` | no | `192k` | MP3 bitrate |
-| `title` | no | — | ID3 title (defaults to prompt) |
-| `artist` | no | — | ID3 artist (defaults to `Stable Audio 3`) |
+| `title` | no | prompt | ID3 title |
+| `author` | no | `Stable Audio 3` | ID3 artist |
 | `album` | no | — | ID3 album |
 
 `POST /generate` response (JSON):
@@ -215,6 +215,7 @@ until curl -sf http://127.0.0.1:8000/health; do sleep 2; done
 |-------|-------------|
 | `seed` | Seed actually used |
 | `duration`, `prompt`, `negative_prompt`, `steps`, `mp3_bitrate` | Echo of generation parameters |
+| `title`, `author`, `album` | ID3 tags embedded in the MP3 (defaults applied when omitted) |
 | `content_type` | `audio/mpeg` |
 | `filename` | Suggested filename (`output.mp3`) |
 | `size_bytes` | Decoded MP3 size |
