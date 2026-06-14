@@ -201,10 +201,10 @@ until curl -sf http://127.0.0.1:8000/health; do sleep 2; done
 |-------|----------|---------|-------------|
 | `prompt` | yes | — | Text prompt |
 | `duration` | no | `120` | Duration in seconds (1–380) |
-| `negative_prompt` | no | `vocals, singing, speech, lyrics` | Negative prompt |
-| `seed` | no | `-1` | Random seed (`-1` = random) |
+| `negative_prompt` | no | `vocals, singing, speech, lyrics` | Omitted or empty → default negative prompt |
+| `seed` | no | `-1` | `-1` = random seed resolved on the server; response returns the value used |
 | `steps` | no | `8` | Diffusion steps |
-| `mp3_bitrate` | no | `192k` | MP3 bitrate |
+| `mp3_bitrate` | no | `192k` | MP3 bitrate (e.g. `256k`, `320k`) |
 | `title` | no | prompt | ID3 title |
 | `author` | no | `Stable Audio 3` | ID3 artist |
 | `album` | no | — | ID3 album |
@@ -213,8 +213,8 @@ until curl -sf http://127.0.0.1:8000/health; do sleep 2; done
 
 | Field | Description |
 |-------|-------------|
-| `seed` | Seed actually used |
-| `duration`, `prompt`, `negative_prompt`, `steps`, `mp3_bitrate` | Echo of generation parameters |
+| `seed` | Seed actually used (resolved server-side when request sent `-1`) |
+| `duration`, `prompt`, `negative_prompt`, `steps`, `mp3_bitrate` | Generation parameters actually applied |
 | `title`, `author`, `album` | ID3 tags embedded in the MP3 (defaults applied when omitted) |
 | `content_type` | `audio/mpeg` |
 | `filename` | Suggested filename (`output.mp3`) |
@@ -226,7 +226,16 @@ Example with `curl`:
 ```bash
 curl -s -X POST http://127.0.0.1:8000/generate \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "ambient piano, instrumental, no vocals", "duration": 60}' \
+  -d '{
+    "prompt": "ambient piano, instrumental, no vocals",
+    "duration": 60,
+    "negative_prompt": "vocals, singing, speech, lyrics",
+    "seed": -1,
+    "mp3_bitrate": "320k",
+    "title": "Track 01",
+    "author": "John Doe",
+    "album": "My Album"
+  }' \
   | python3 -c "
 import sys, json, base64
 body = json.load(sys.stdin)

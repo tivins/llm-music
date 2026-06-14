@@ -26,13 +26,35 @@ from music_generator import (
 _generation_lock = asyncio.Lock()
 
 
+def _resolve_negative_prompt(value: str | None) -> str:
+    if value is None or not value.strip():
+        return DEFAULT_NEGATIVE_PROMPT
+    return value.strip()
+
+
+def _resolve_mp3_bitrate(value: str | None) -> str:
+    if value is None or not value.strip():
+        return DEFAULT_MP3_BITRATE
+    return value.strip()
+
+
 class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=1)
     duration: float = Field(default=DEFAULT_DURATION, gt=0, le=MAX_DURATION)
-    negative_prompt: str = Field(default=DEFAULT_NEGATIVE_PROMPT, min_length=1)
-    seed: int = Field(default=-1, ge=-1)
+    negative_prompt: str | None = Field(
+        default=None,
+        description=f"Qualités à éviter (défaut: {DEFAULT_NEGATIVE_PROMPT!r})",
+    )
+    seed: int = Field(
+        default=-1,
+        ge=-1,
+        description="Graine (-1 = aléatoire, résolue côté serveur)",
+    )
     steps: int = Field(default=8, gt=0)
-    mp3_bitrate: str = Field(default=DEFAULT_MP3_BITRATE, min_length=1)
+    mp3_bitrate: str | None = Field(
+        default=None,
+        description=f"Débit MP3 (défaut: {DEFAULT_MP3_BITRATE})",
+    )
     title: str | None = None
     author: str | None = None
     album: str | None = None
@@ -86,22 +108,24 @@ async def health() -> dict[str, Any] | JSONResponse:
 def _generate_mp3_bytes(
     generator: MusicGenerator,
     request: GenerateRequest,
-) -> tuple[bytes, int]:
+) -> tuple[bytes, int, str, str]:
+    negative_prompt = _resolve_negative_prompt(request.negative_prompt)
+    mp3_bitrate = _resolve_mp3_bitrate(request.mp3_bitrate)
     with tempfile.TemporaryDirectory(prefix="llm-music-") as tmp_dir:
         output_path = Path(tmp_dir) / "output.mp3"
         _, seed = generator.generate_to_file(
             prompt=request.prompt.strip(),
             output_path=output_path,
             duration=request.duration,
-            negative_prompt=request.negative_prompt,
+            negative_prompt=negative_prompt,
             seed=request.seed,
             steps=request.steps,
-            mp3_bitrate=request.mp3_bitrate,
+            mp3_bitrate=mp3_bitrate,
             title=request.title,
             artist=request.author,
             album=request.album,
         )
-        return output_path.read_bytes(), seed
+        return output_path.read_bytes(), seed, negative_prompt, mp3_bitrate
 
 
 @app.post("/generate", response_model=GenerateResponse)
@@ -110,7 +134,7 @@ async def generate(request: GenerateRequest) -> GenerateResponse:
 
     async with _generation_lock:
         try:
-            mp3_bytes, seed = await asyncio.to_thread(
+            mp3_bytes, seed, negative_prompt, mp3_bitrate = await asyncio.to_thread(
                 _generate_mp3_bytes,
                 generator,
                 request,
@@ -126,9 +150,9 @@ async def generate(request: GenerateRequest) -> GenerateResponse:
         seed=seed,
         duration=request.duration,
         prompt=prompt,
-        negative_prompt=request.negative_prompt,
+        negative_prompt=negative_prompt,
         steps=request.steps,
-        mp3_bitrate=request.mp3_bitrate,
+        mp3_bitrate=mp3_bitrate,
         title=title,
         author=author,
         album=request.album,
